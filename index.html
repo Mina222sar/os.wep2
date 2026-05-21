@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مذكرة نظم التشغيل — Operating Systems</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #13172a;
+    --surface2: #1a1f36;
+    --border: #2a3058;
+    --accent: #f5c842;
+    --accent2: #4fc3f7;
+    --accent3: #a78bfa;
+    --accent4: #f87171;
+    --text: #e8eaf6;
+    --text-muted: #8892b0;
+    --green: #4ade80;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(79,195,247,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(167,139,250,0.04) 0%, transparent 50%);
+  }
+
+  /* ─── HEADER ─────────────────────────────── */
+  header {
+    text-align: center;
+    padding: 60px 20px 40px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(245,200,66,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(245,200,66,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(245,200,66,0.3);
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent) 0%, #fff 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  header p { color: var(--text-muted); font-size: 15px; }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    max-width: 900px;
+    margin: 30px auto 0;
+    direction: rtl;
+  }
+  .toc-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toc-item:hover { border-color: var(--accent); color: var(--accent); background: rgba(245,200,66,0.05); }
+  .toc-num { color: var(--accent); font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+
+  /* ─── LAYOUT ─────────────────────────────── */
+  .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+
+  /* ─── SECTION ────────────────────────────── */
+  .section {
+    margin-bottom: 50px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--surface);
+    transition: border-color 0.2s;
+  }
+  .section:hover { border-color: rgba(79,195,247,0.3); }
+
+  .section-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, var(--surface2) 0%, var(--surface) 100%);
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+  .section-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .section-titles { text-align: right; }
+  .section-titles h2 { font-size: 20px; font-weight: 700; color: #fff; }
+  .section-titles span { font-size: 12px; color: var(--text-muted); font-family: 'IBM Plex Mono', monospace; direction: ltr; display: block; }
+
+  .section-body { padding: 24px; }
+
+  /* ─── TOPIC CARD ─────────────────────────── */
+  .topic {
+    margin-bottom: 22px;
+    padding: 18px 20px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-right: 3px solid var(--accent);
+  }
+  .topic-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topic-title .en { color: var(--text-muted); font-weight: 400; font-size: 13px; font-family: 'IBM Plex Mono', monospace; direction: ltr; }
+  .topic p, .topic li { font-size: 14px; color: #c8d0e8; line-height: 1.9; }
+  .topic ul, .topic ol { padding-right: 22px; }
+  .topic li { margin-bottom: 4px; }
+
+  /* colored left borders by section */
+  .s1 .topic { border-right-color: var(--accent); }
+  .s2 .topic { border-right-color: var(--accent2); }
+  .s3 .topic { border-right-color: var(--accent3); }
+  .s4 .topic { border-right-color: var(--accent4); }
+  .s5 .topic { border-right-color: var(--green); }
+  .s6 .topic { border-right-color: var(--accent); }
+  .s7 .topic { border-right-color: var(--accent2); }
+  .s8 .topic { border-right-color: var(--accent3); }
+  .s9 .topic { border-right-color: var(--accent4); }
+  .s10 .topic { border-right-color: var(--green); }
+
+  .icon1 { background: rgba(245,200,66,0.12); }
+  .icon2 { background: rgba(79,195,247,0.12); }
+  .icon3 { background: rgba(167,139,250,0.12); }
+  .icon4 { background: rgba(248,113,113,0.12); }
+  .icon5 { background: rgba(74,222,128,0.12); }
+
+  /* ─── DEFINITION BOX ─────────────────────── */
+  .def-box {
+    background: rgba(245,200,66,0.06);
+    border: 1px solid rgba(245,200,66,0.2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  .def-box .def-ar { font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+  .def-box .def-en { color: var(--text-muted); font-size: 13px; direction: ltr; text-align: left; }
+
+  /* ─── TABLE ──────────────────────────────── */
+  .tbl-wrap { overflow-x: auto; margin: 12px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    direction: ltr;
+  }
+  th {
+    background: var(--surface2);
+    color: var(--accent);
+    padding: 10px 14px;
+    text-align: center;
+    border: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  td {
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    text-align: center;
+    color: #c8d0e8;
+    vertical-align: middle;
+  }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  /* ─── CODE ───────────────────────────────── */
+  .code-block {
+    background: #0a0d1a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #a8d8a8;
+    direction: ltr;
+    margin: 10px 0;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+
+  /* ─── STATE DIAGRAM ──────────────────────── */
+  .states {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+    direction: ltr;
+  }
+  .state-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--accent2);
+    text-align: center;
+    min-width: 80px;
+  }
+  .state-arrow { color: var(--text-muted); font-size: 18px; }
+
+  /* ─── ALGO BOX ───────────────────────────── */
+  .algo {
+    background: rgba(167,139,250,0.06);
+    border: 1px solid rgba(167,139,250,0.2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 10px 0;
+    font-size: 14px;
+  }
+  .algo-name { color: var(--accent3); font-weight: 700; margin-bottom: 6px; }
+
+  /* ─── HIGHLIGHT ──────────────────────────── */
+  .hl { color: var(--accent); font-weight: 600; }
+  .hl2 { color: var(--accent2); font-weight: 600; }
+  .hl3 { color: var(--accent3); font-weight: 600; }
+  .hl4 { color: var(--accent4); font-weight: 600; }
+  .hlg { color: var(--green); font-weight: 600; }
+
+  /* ─── TWO COLUMN ─────────────────────────── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    direction: rtl;
+  }
+  @media(max-width:600px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ─── COMPARE TABLE ──────────────────────── */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .compare-col {
+    background: rgba(255,255,255,0.02);
+    border-radius: 8px;
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+  .compare-col h4 { font-size: 13px; color: var(--accent); margin-bottom: 8px; text-align: center; font-family: 'IBM Plex Mono', monospace; }
+  .compare-col ul { padding-right: 16px; font-size: 13px; }
+
+  /* ─── FOOTER ─────────────────────────────── */
+  footer {
+    text-align: center;
+    padding: 30px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header>
+  <div class="badge">🎓 مذكرة المنهج الكامل</div>
+  <h1>نظم التشغيل<br><span style="font-size:0.55em; -webkit-text-fill-color:#8892b0">Operating Systems — Complete Study Guide</span></h1>
+  <p>منظمة من ملاحظاتك الأصلية • ثنائية اللغة عربي/إنجليزي • 34 موضوع</p>
+
+  <div class="toc-grid">
+    <a class="toc-item" href="#s1"><span class="toc-num">01</span> مقدمة OS</a>
+    <a class="toc-item" href="#s2"><span class="toc-num">02</span> تنظيم الحاسوب</a>
+    <a class="toc-item" href="#s3"><span class="toc-num">03</span> Interrupts & Storage</a>
+    <a class="toc-item" href="#s4"><span class="toc-num">04</span> Booting & Multiprog</a>
+    <a class="toc-item" href="#s5"><span class="toc-num">05</span> أوامر Linux</a>
+    <a class="toc-item" href="#s6"><span class="toc-num">06</span> العمليات Processes</a>
+    <a class="toc-item" href="#s7"><span class="toc-num">07</span> جدولة CPU</a>
+    <a class="toc-item" href="#s8"><span class="toc-num">08</span> الخيوط Threads</a>
+    <a class="toc-item" href="#s9"><span class="toc-num">09</span> التزامن Sync</a>
+    <a class="toc-item" href="#s10"><span class="toc-num">10</span> Deadlock</a>
+    <a class="toc-item" href="#s11"><span class="toc-num">11</span> إدارة الذاكرة</a>
+    <a class="toc-item" href="#s12"><span class="toc-num">12</span> Paging & Virtual Mem</a>
+    <a class="toc-item" href="#s13"><span class="toc-num">13</span> نظام الملفات</a>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- ═══════════════ SECTION 1: OS INTRO ═══════════════ -->
+<div class="section s1" id="s1">
+  <div class="section-header">
+    <div class="section-icon icon1">🖥️</div>
+    <div class="section-titles">
+      <h2>مقدمة نظام التشغيل</h2>
+      <span>Introduction to Operating Systems</span>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <div class="topic-title">ما هو نظام التشغيل؟ <span class="en">What is an OS?</span></div>
+      <div class="def-box">
+        <div class="def-ar">نظام التشغيل هو مدير الحاسوب — يتعامل مع كل شيء خلف الكواليس حتى تتمكن من الاستخدام بدون القلق بالتفاصيل</div>
+        <div class="def-en">The OS is the manager of the computer. It handles everything behind the scenes so you can focus on using it without worrying about detail.</div>
+      </div>
+      <ul>
+        <li><span class="hl">الـ Kernel</span> (النواة) = الجزء الأساسي من الـ OS، يعمل دائماً في الذاكرة ← أهم جزء</li>
+        <li>يعمل كـ <span class="hl2">Resource Allocator</span> — يخصص موارد الحاسوب</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">الصورة الكبيرة للحاسوب <span class="en">Big Picture of Computer System</span></div>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>الطبقة / Layer</th><th>مثال / Example</th></tr>
+          <tr><td>Users</td><td>أنت / You</td></tr>
+          <tr><td>Application Programs</td><td>Word, Games, etc.</td></tr>
+          <tr><td>Operating System</td><td>Windows, Linux, etc.</td></tr>
+          <tr><td>Hardware</td><td>CPU, Memory, I/O Devices</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">ماذا يفعل الـ OS؟ — منظورين <span class="en">What Does OS Do? — 2 Perspectives</span></div>
+      <div class="two-col">
+        <div class="algo">
+          <div class="algo-name">👤 User View (منظور المستخدم)</div>
+          <ul>
+            <li><span class="hl">PC/Laptop</span> → سهولة الاستخدام والأداء</li>
+            <li><span class="hl">Mobile</span> → واجهة لمس، التعرف على الصوت</li>
+            <li><span class="hl">Embedded</span> → يعمل بدون تدخل المستخدم</li>
+          </ul>
+        </div>
+        <div class="algo">
+          <div class="algo-name">⚙️ System View (منظور النظام)</div>
+          <ul>
+            <li><span class="hl2">Resource Allocator</span> → يدير وقت CPU، ذاكرة، تخزين</li>
+            <li><span class="hl2">Control Program</span> → يمنع الأخطاء، يتحكم في I/O</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:10px">الـ OS يدير: <span class="hl">① CPU time</span> &nbsp;|&nbsp; <span class="hl2">② Memory space</span> &nbsp;|&nbsp; <span class="hl3">③ Storage</span> &nbsp;|&nbsp; <span class="hl4">④ I/O devices</span></p>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">ليه ندرس نظم التشغيل؟ <span class="en">Why Study OS?</span></div>
+      <ul>
+        <li>كتابة برامج أفضل — Write better programs</li>
+        <li>حل المشاكل بشكل أسرع — Debug problems faster</li>
+        <li>فهم كيف تعمل الحاسبات فعلاً — Understand how computers really work</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 2: COMPUTER ORGANIZATION ═══════════════ -->
+<div class="section s2" id="s2">
+  <div class="section-header">
+    <div class="section-icon icon2">⚙️</div>
+    <div class="section-titles">
+      <h2>تنظيم الحاسوب</h2>
+      <span>Computer System Organization</span>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <div class="topic-title">الأجزاء الرئيسية <span class="en">Main Parts</span></div>
+      <p>CPU, Memory (ذاكرة), Bus (ناقل البيانات), Device Controllers (متحكمات الأجهزة)</p>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">متحكمات الأجهزة <span class="en">Device Controllers</span></div>
+      <ul>
+        <li>كل جهاز له <span class="hl">Controller</span> (شريحة صغيرة تديره)</li>
+        <li>مثال: USB Controller, Disk Controller, Graphics Controller</li>
+        <li><span class="hl2">Device Driver</span> = برنامج يخبر الـ OS كيف يتحدث مع الـ Controller ← مترجم بين OS والـ Hardware</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">كيف يتحدث CPU مع الأجهزة؟ عمليات I/O <span class="en">How CPU Talks to Devices — I/O Operations</span></div>
+      <ol>
+        <li>البرنامج يريد قراءة من الديسك</li>
+        <li>الـ OS يخبر الـ Disk Controller: "اقرأ Block 5"</li>
+        <li>الـ Disk Controller يعمل لوحده</li>
+        <li>لما يخلص ← يرسل <span class="hl">Interrupt</span> للـ CPU</li>
+        <li>الـ CPU يتعامل مع البيانات</li>
+      </ol>
+      <p style="margin-top:8px"><span class="hl4">✦ Key Point:</span> الـ CPU مش بيستنى — يعمل حاجات تانية وهو الديسك شغّال</p>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">DMA — Direct Memory Access</div>
+      <div class="def-box">
+        <div class="def-ar">لو بتقرأ ملف كبير، كل بايت ممكن يسبب Interrupt ← حل: DMA Controller ينقل البيانات مباشرة بين الجهاز والذاكرة</div>
+        <div class="def-en">A special DMA Controller that moves data directly between device and memory — only ONE interrupt when all is done.</div>
+      </div>
+      <ol>
+        <li>CPU يخبر DMA: "انقل هذا الملف من الديسك لـ address X"</li>
+        <li>DMA ينقل كل البيانات</li>
+        <li>Interrupt واحد بس لما يخلص</li>
+      </ol>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">هرمية التخزين <span class="en">Storage Hierarchy — Comparison</span></div>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Type</th><th>Speed</th><th>Size</th><th>Volatile?</th></tr>
+          <tr><td>Registers</td><td style="color:#4ade80">Fastest</td><td>Tiny</td><td>Yes</td></tr>
+          <tr><td>Cache</td><td style="color:#4ade80">Very Fast</td><td>Small</td><td>Yes</td></tr>
+          <tr><td>RAM</td><td style="color:#f5c842">Fast</td><td>Medium</td><td>Yes</td></tr>
+          <tr><td>SSD</td><td style="color:#f87171">Medium</td><td>Large</td><td>No</td></tr>
+          <tr><td>HDD</td><td style="color:#f87171">Slow</td><td>Huge</td><td>No</td></tr>
+        </table>
+      </div>
+      <p style="margin-top:8px; font-size:13px"><span class="hl">تشبيه المكتبة:</span> Registers = كتب على مكتبك | Cache = رف بجانبك | RAM = غرفة القراءة | SSD/HDD = المخازن</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 3: INTERRUPTS + BOOTING ═══════════════ -->
+<div class="section s3" id="s3">
+  <div class="section-header">
+    <div class="section-icon icon3">🔔</div>
+    <div class="section-titles">
+      <h2>المقاطعات — التشغيل والبرمجة المتعددة</h2>
+      <span>Interrupts — Booting — Multiprogramming — Dual Mode</span>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <div class="topic-title">المقاطعات <span class="en">Interrupts — The Doorbell</span></div>
+      <div class="def-box">
+        <div class="def-ar">المقاطعة = الجرس — لو بتشتغل في أوضتك وتحتاج حاجة من المطبخ، بترسل صاحبك يجيبها. لما يرجع يطرق الباب → أنت بتوقف وتاخد الحاجة وترجع</div>
+        <div class="def-en">The Interrupt is the doorbell. Without it you'd have to keep going to the kitchen every second to check!</div>
+      </div>
+      <p><span class="hl">كيف يعمل:</span></p>
+      <ol>
+        <li>الجهاز يرسل Interrupt Signal</li>
+        <li>الـ CPU يوقف شغله الحالي</li>
+        <li>الـ CPU يقفز لـ Interrupt Handler</li>
+        <li>الـ Handler يعمل اللي محتاج</li>
+        <li>الـ CPU يرجع للبرنامج</li>
+      </ol>
+      <p><span class="hl2">Interrupt Vector</span> = جدول العناوين لكل نوع مقاطعة مثلاً: Interrupt#2 "disk" → يقفز لـ address 0x2000</p>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">بدء تشغيل الحاسوب <span class="en">Booting — Starting the Computer Step by Step</span></div>
+      <ol>
+        <li>تضغط زر التشغيل</li>
+        <li>Bootstrap Program يتشغل (صغير جداً)</li>
+        <li>يجد الـ OS على الديسك ويحمله في RAM</li>
+        <li>الـ OS يبدأ ويحمل System Programs</li>
+        <li>النظام جاهز — ينتظر أوامرك</li>
+      </ol>
+      <p style="margin-top:6px; font-size:13px; color:var(--text-muted)">Bootstrap = "Pull yourself up by your bootstraps" — الحاسوب يشغّل نفسه!</p>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Multiprogramming & Multitasking</div>
+      <div class="two-col">
+        <div class="algo">
+          <div class="algo-name">🔀 Multiprogramming</div>
+          <p>تشغيل برامج متعددة في نفس الوقت لتعظيم استخدام الـ CPU</p>
+          <p style="font-size:12px; margin-top:6px">لو برنامج واحد → CPU يضيع وقته في الانتظار<br>الحل: احتفظ ببرامج متعددة في الذاكرة</p>
+        </div>
+        <div class="algo">
+          <div class="algo-name">⚡ Multitasking</div>
+          <p>امتداد Multiprogramming — التبديل بسرعة كبيرة → المستخدم يحس إن الماكينة بتاعته هو</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">الذاكرة الوهمية <span class="en">Virtual Memory</span></div>
+      <ul>
+        <li><span class="hl4">المشكلة:</span> الـ RAM محدودة وبعض البرامج ضخمة</li>
+        <li><span class="hlg">الحل:</span> استخدم الديسك كذاكرة إضافية — احتفظ بس بالجزء المحتاجه في RAM</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Dual Mode Operations — الحماية <span class="en">Why 2 Modes?</span></div>
+      <p><span class="hl4">المشكلة:</span> لو Bug بالبرنامج يكتب فوق الـ OS! → الحل: Bit الوضع</p>
+      <div class="two-col">
+        <div class="def-box">
+          <div class="def-ar">① Kernel Mode (0) — يقدر يعمل أي حاجة في النظام</div>
+        </div>
+        <div class="def-box" style="border-color:rgba(167,139,250,0.3); background:rgba(167,139,250,0.06)">
+          <div class="def-ar" style="color:var(--accent3)">② User Mode (1) — محدود ← حماية للـ OS</div>
+        </div>
+      </div>
+      <p><span class="hl">Privileged Instructions</span> = أوامر تشتغل في Kernel Mode بس</p>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">كيف يتبدل الوضع؟ <span class="en">How Mode Switching Works</span></div>
+      <ul>
+        <li>Boot → Kernel Mode</li>
+        <li>Load OS → Kernel Mode</li>
+        <li>Start App → Switch to User Mode</li>
+        <li>App needs file → <span class="hl">System Call</span> → Switch to Kernel Mode</li>
+        <li>OS does work → Kernel Mode</li>
+        <li>Return to App → Switch to User Mode</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Timer — منع الاحتكار <span class="en">Timer — Preventing Monopoly</span></div>
+      <p><span class="hl4">المشكلة:</span> لو برنامج يشتغل للأبد ومايرجعش الـ CPU؟</p>
+      <p><span class="hlg">الحل (Timer):</span></p>
+      <ol>
+        <li>الـ OS يضبط Timer قبل ما يعطي CPU لبرنامج</li>
+        <li>الـ Timer يعد تنازلياً</li>
+        <li>لما يوصل صفر → Interrupt للـ CPU</li>
+        <li>الـ OS يستعيد التحكم</li>
+      </ol>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 4: LINUX COMMANDS ═══════════════ -->
+<div class="section s4" id="s4" style="--accent:var(--green)">
+  <div class="section-header">
+    <div class="section-icon icon5">🐧</div>
+    <div class="section-titles">
+      <h2>أوامر Linux الأساسية</h2>
+      <span>Essential Linux Commands</span>
+    </div>
+  </div>
+  <div class="section-body">
+    <div class="topic" style="border-right-color:var(--green)">
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Command</th><th>الوظيفة</th><th>Function</th></tr>
+          <tr><td><code>pwd</code></td><td>اطبع المسار الحالي</td><td>Print current directory</td></tr>
+          <tr><td><code>ls</code></td><td>قائمة الملفات</td><td>List files</td></tr>
+          <tr><td><code>ls -l</code></td><td>قائمة بالتفاصيل</td><td>List with details</td></tr>
+          <tr><td><code>ls -a</code></td><td>قائمة الكل (مخفي)</td><td>List all including hidden</td></tr>
+          <tr><td><code>cd dir</code></td><td>انتقل للمجلد</td><td>Change directory</td></tr>
+          <tr><td><code>cd ..</code></td><td>مستوى لفوق</td><td>Go up one level</td></tr>
+          <tr><td><code>cd ~</code></td><td>المجلد الرئيسي</td><td>Go home</td></tr>
+          <tr><td><code>mkdir name</code></td><td>أنشئ مجلد</td><td>Make directory</td></tr>
+          <tr><td><code>rmdir name</code></td><td>احذف مجلد فاضي</td><td>Remove empty directory</td></tr>
+          <tr><td><code>rm file</code></td><td>احذف ملف</td><td>Remove file</td></tr>
+          <tr><td><code>rm -r dir</code></td><td>احذف مجلد ومحتواه</td><td>Remove directory and contents</td></tr>
+          <tr><td><code>cp src dest</code></td><td>انسخ</td><td>Copy</td></tr>
+          <tr><td><code>mv src dest</code></td><td>انقل/أعد تسمية</td><td>Move/rename</td></tr>
+          <tr><td><code>cat file</code></td><td>اعرض محتوى الملف</td><td>Show file contents</td></tr>
+          <tr><td><code>less file</code></td><td>عرض صفحة بصفحة</td><td>View page by page</td></tr>
+          <tr><td><code>ps</code></td><td>اعرض العمليات</td><td>Show processes</td></tr>
+          <tr><td><code>ps -ef</code></td><td>اعرض كل العمليات</td><td>Show all processes</td></tr>
+          <tr><td><code>top</code></td><td>عارض العمليات التفاعلي</td><td>Interactive process viewer</td></tr>
+          <tr><td><code>kill PID</code></td><td>أنهِ عملية</td><td>Terminate process</td></tr>
+          <tr><td><code>kill -9 PID</code></td><td>إنهاء قسري</td><td>Force kill</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 5: PROCESSES ═══════════════ -->
+<div class="section s5" id="s5">
+  <div class="section-header">
+    <div class="section-icon icon1">⚡</div>
+    <div class="section-titles">
+      <h2>العمليات</h2>
+      <span>Processes</span>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <div class="topic-title">تعريف <span class="en">Definition</span></div>
+      <div class="def-box">
+        <div class="def-ar">Process = برنامج في حالة تنفيذ — كيان نشط مؤقت في RAM</div>
+        <div class="def-en">Process = Program in execution. Active entity (temporary, in memory). Program = Passive entity (permanent, on disk).</div>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">تقسيم الـ Process في الذاكرة <span class="en">Process Memory Layout — 4 Sections</span></div>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Section</th><th>الوصف</th><th>Description</th><th>Size</th></tr>
+          <tr><td>Text</td><td>كود قابل للتنفيذ</td><td>Executable code</td><td>Fixed</td></tr>
+          <tr><td>Data</td><td>متغيرات عامة</td><td>Global variables</td><td>Fixed</td></tr>
+          <tr><td>Heap</td><td>ذاكرة مخصصة ديناميكياً</td><td>Dynamically allocated memory</td><td>Dynamic</td></tr>
+          <tr><td>Stack</td><td>بيانات مؤقتة</td><td>Temporary data</td><td>Dynamic</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">حالات العملية <span class="en">Process States</span></div>
+      <div class="states">
+        <div class="state-box" style="border-color:var(--green); color:var(--green)">New</div>
+        <div class="state-arrow">→</div>
+        <div class="state-box" style="border-color:var(--accent2); color:var(--accent2)">Ready</div>
+        <div class="state-arrow">→ dispatch →</div>
+        <div class="state-box" style="border-color:var(--accent); color:var(--accent)">Running</div>
+        <div class="state-arrow">→</div>
+        <div class="state-box" style="border-color:var(--accent4); color:var(--accent4)">Terminated</div>
+      </div>
+      <div class="states" style="margin-top:6px">
+        <div style="font-size:13px; color:var(--text-muted)">Running ←→ Waiting (I/O or event wait)</div>
+      </div>
+      <ul style="margin-top:10px">
+        <li><span class="hlg">New</span> — العملية بتتأسس</li>
+        <li><span class="hl2">Ready</span> — منتظرة تتخصصلها Processor</li>
+        <li><span class="hl">Running</span> — التعليمات بتتنفذ</li>
+        <li><span class="hl3">Waiting</span> — منتظرة حدث (مثل I/O)</li>
+        <li><span class="hl4">Terminated</span> — خلصت تنفيذها</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">PCB — Process Control Block</div>
+      <div class="def-box">
+        <div class="def-ar">الـ PCB يمثل كل Process في الـ OS — يحتوي على كل معلوماتها</div>
+      </div>
+      <ul>
+        <li>Process State (New, Ready, Running...)</li>
+        <li>Program Counter — عنوان التعليمة التالية</li>
+        <li>CPU Registers (Accumulator, Index Registers)</li>
+        <li>CPU Scheduling Info (Process Priority, Queue Pointers)</li>
+        <li>Memory Management Info (Page Table, Segment Tables)</li>
+        <li>Accounting Info (CPU time used, time limit)</li>
+        <li>I/O Status Info (list of allocated devices, open files)</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Context Switch — تبديل السياق</div>
+      <div class="def-box">
+        <div class="def-ar">تبديل الـ CPU Core من Process لـ Process أخرى</div>
+        <div class="def-en">Switching CPU core from 1 process to another process.</div>
+      </div>
+      <ol>
+        <li>احفظ Context العملية القديمة في الـ PCB</li>
+        <li>حمّل Context العملية الجديدة من الـ PCB</li>
+      </ol>
+      <p style="margin-top:8px"><span class="hl4">Overhead:</span> Context Switching = Pure Overhead! الـ CPU مش بيعمل شغل مفيد أثناء التبديل. السرعة النموذجية: عدة microseconds</p>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Unix Process Creation — fork(), exec(), wait()</div>
+      <div class="algo">
+        <div class="algo-name">fork()</div>
+        <p>ينشئ Process جديدة — الـ Child نسخة من عنوان space الـ Parent. كلاهما يكمل من بعد fork().</p>
+        <p>Return values: Child → 0 | Parent → Child PID | Failure → -1</p>
+      </div>
+      <div class="algo">
+        <div class="algo-name">exec()</div>
+        <p>الـ old memory image يتدمر، برنامج جديد يتحمل. لو نجح مايرجعش للبرنامج الأصلي.</p>
+      </div>
+      <div class="algo">
+        <div class="algo-name">wait()</div>
+        <p>System Call يسمح للـ Parent ينتظر حتى يخلص Child. يرجع PID الـ Child المنتهي.</p>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Zombie & Orphan Processes</div>
+      <div class="two-col">
+        <div class="def-box">
+          <div class="def-ar">🧟 Zombie Process — العملية خلصت لكن الـ Parent لسه مارجعش wait(). Entry بتفضل في Process Table لفترة قصيرة</div>
+        </div>
+        <div class="def-box" style="border-color:rgba(167,139,250,0.3); background:rgba(167,139,250,0.06)">
+          <div class="def-ar" style="color:var(--accent3)">👻 Orphan Process — الـ Parent مات من غير ما يعمل wait(). Linux حديث: بيتبناه systemd أو Process أخرى</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Android Process Hierarchy — أولويات الإنهاء</div>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Importance</th><th>Description</th><th>Termination Order</th></tr>
+          <tr><td style="color:#4ade80">Foreground</td><td>Current visible app</td><td style="color:#f87171">Last to terminate</td></tr>
+          <tr><td>Visible</td><td>Performing activity reference</td><td>↓</td></tr>
+          <tr><td>Service</td><td>Background activity apparent to user</td><td>↓</td></tr>
+          <tr><td>Background</td><td>Activity not apparent to user</td><td>↓</td></tr>
+          <tr><td style="color:#f87171">Empty</td><td>No active components</td><td style="color:#4ade80">First to terminate</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 6: CPU SCHEDULING ═══════════════ -->
+<div class="section s6" id="s6" style="--accent:var(--accent2)">
+  <div class="section-header">
+    <div class="section-icon icon2">📊</div>
+    <div class="section-titles">
+      <h2>جدولة الـ CPU</h2>
+      <span>CPU Scheduling</span>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <div class="topic" style="border-right-color:var(--accent2)">
+      <div class="topic-title">معايير الجدولة <span class="en">Scheduling Criteria</span></div>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Metric</th><th>Description</th><th>Goal</th></tr>
+          <tr><td>CPU Utilization</td><td>% time CPU is busy</td><td style="color:#4ade80">Maximize</td></tr>
+          <tr><td>Throughput</td><td>Processes completed per time unit</td><td style="color:#4ade80">Maximize</td></tr>
+          <tr><td>Turnaround Time</td><td>Time from submission to completion</td><td style="color:#f87171">Minimize</td></tr>
+          <tr><td>Waiting Time</td><td>Total time in Ready Queue</td><td style="color:#f87171">Minimize</td></tr>
+          <tr><td>Response Time</td><td>Time from submission to first response</td><td style="color:#f87171">Minimize</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" style="border-right-color:var(--accent2)">
+      <div class="topic-title">Dispatcher</div>
+      <div class="def-box">
+        <div class="def-ar">Module يعطي التحكم في الـ CPU للـ Process المختارة من الـ Scheduler</div>
+      </div>
+      <p>يقوم بـ: ① Switching Context &nbsp; ② Switching to user mode &nbsp; ③ Jumping to proper location</p>
+      <p><span class="hl2">Dispatch Latency</span> = الوقت اللي يحتاجه الـ Dispatcher لإيقاف process وتشغيل تانية</p>
+    </div>
+
+    <div class="topic" style="border-right-color:var(--accent2)">
+      <div class="topic-title">خوارزميات الجدولة <span class="en">Scheduling Algorithms</span></div>
+
+      <div class="algo">
+        <div class="algo-name">① FCFS — First Come First Served</div>
+        <ul>
+          <li>أول ما يجي أول ما يتخدم — كطابور السوبرماركت</li>
+          <li>✅ Simple &nbsp;&nbsp; ❌ Convoy Effect — العمليات القصيرة تستنى وراء طويلة</li>
+          <li>Non-Preemptive</li>
+        </ul>
+      </div>
+
+      <div class="algo">
+        <div class="algo-name">② SJF — Shortest Job First</div>
+        <ul>
+          <li>يختار العملية الأقصر وقت تنفيذ → أقل متوسط انتظار</li>
+          <li>✅ Optimal for min avg waiting time &nbsp;&nbsp; ❌ Starvation — العمليات الطويلة ممكن ماتتنفذش أبداً</li>
+          <li>Non-Preemptive | Preemptive (SRTF)</li>
+        </ul>
+      </div>
+
+      <div class="algo">
+        <div class="algo-name">③ Priority Scheduling</div>
+        <ul>
+          <li>كل process لها priority رقم — الأقل = الأعلى أولوية</li>
+          <li>❌ Starvation | ✅ Aging حل: زود الـ priority مع الوقت</li>
+          <li>Preemptive أو Non-Preemptive</li>
+        </ul>
+      </div>
+
+      <div class="algo">
+        <div class="algo-name">④ RR — Round Robin</div>
+        <ul>
+          <li>كل Process تاخد Quantum صغير من الـ CPU وبعدين يروح للتالي</li>
+          <li>Ready Queue دائري — إذا خلص Quantum يتضاف في الآخر</li>
+          <li>✅ Fair, good response time &nbsp;&nbsp; ❌ Context switch overhead إذا Quantum صغير جداً</li>
+          <li>إذا Quantum كبير → يشبه FCFS | إذا صغير → overhead كتير</li>
+        </ul>
+      </div>
+
+      <div class="tbl-wrap" style="margin-top:16px">
+        <table>
+          <tr><th>Algorithm</th><th>Preemptive?</th><th>Starvation?</th><th>Best For</th></tr>
+          <tr><td>FCFS</td><td>No</td><td>No</td><td>Batch systems</td></tr>
+          <tr><td>SJF</td><td>No/Yes</td><td>Yes</td><td>Batch systems</td></tr>
+          <tr><td>Priority</td><td>No/Yes</td><td>Yes</td><td>Real-time</td></tr>
+          <tr><td>Round Robin</td><td>Yes</td><td>No</td><td>Time-sharing</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" style="border-right-color:var(--accent2)">
+      <div class="topic-title">Preemptive vs Non-Preemptive</div>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Feature</th><th>Non-Preemptive</th><th>Preemptive</th></tr>
+          <tr><td>Control</td><td>Process keeps CPU until done/blocked</td><td>OS can interrupt & move to ready</td></tr>
+          <tr><td>Data Safety</td><td>Safer</td><td>Risky</td></tr>
+          <tr><td>Responsiveness</td><td>Low</td><td>High</td></tr>
+          <tr><td>Example</td><td>Windows 3.1</td><td>Linux, modern Windows</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 7: THREADS ═══════════════ -->
+<div class="section s7" id="s7">
+  <div class="section-header">
+    <div class="section-icon icon3">🧵</div>
+    <div class="section-titles">
+      <h2>الخيوط</h2>
+      <span>Threads</span>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <div class="topic-title">تعريف <span class="en">What is a Thread?</span></div>
+      <div class="def-box">
+        <div class="def-ar">Thread = أصغر وحدة تنفيذ داخل Process. Process ممكن تبقى فيها Thread واحد أو أكتر — كلهم بيشاركوا نفس الموارد</div>
+        <div class="def-en">Thread = The smallest unit of execution within a process. A process can have 1 or more threads, each running independently but sharing same resources.</div>
+      </div>
+      <p><span class="hl">Traditional Process</span> = Single Thread | <span class="hl2">Modern Extension</span> = Multiple Threads per Process</p>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">فوائد الـ Threads — 4 Big Benefits</div>
+      <ol>
+        <li><span class="hl">Responsiveness</span> — لو part من الـ Program بيعمل block، parts تانية تقدر تكمل</li>
+        <li><span class="hl2">Economy</span> — إنشاء Thread أرخص من إنشاء Process جديدة</li>
+        <li><span class="hl3">Scalability</span> — على Multi-core CPU → Threads تقدر تشتغل parallel</li>
+        <li><span class="hlg">Resource Sharing</span> — Threads بتشارك ذاكرة وملفات تلقائياً</li>
+      </ol>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">User vs Kernel Threads</div>
+      <div class="compare">
+        <div class="compare-col">
+          <h4>User Threads</h4>
+          <ul>
+            <li>مُدارة في User Space</li>
+            <li>الـ OS مش عارفها</li>
+            <li>سريعة جداً</li>
+            <li>لو وحدة اتحجبت، الكل يتحجب</li>
+          </ul>
+        </div>
+        <div class="compare-col">
+          <h4>Kernel Threads</h4>
+          <ul>
+            <li>مُدارة من الـ OS</li>
+            <li>أبطأ (System calls)</li>
+            <li>Concurrency حقيقي</li>
+            <li>Linux, Windows, macOS</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Mapping Models</div>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Model</th><th>وصف</th><th>ميزة</th><th>عيب</th></tr>
+          <tr><td>Many-to-One</td><td>Many user → 1 kernel</td><td>Fast</td><td>No parallelism</td></tr>
+          <tr><td>One-to-One</td><td>1 user → 1 kernel</td><td>True concurrency</td><td>Overhead</td></tr>
+          <tr><td>Many-to-Many</td><td>Many user → Many kernel</td><td>Best of both</td><td>Complex</td></tr>
+          <tr><td>Two-Level</td><td>M:M + 1:1</td><td>Flexible</td><td>Complex</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Pthreads — POSIX Threads</div>
+      <ul>
+        <li>Standard API لـ Threading على Unix-like systems</li>
+        <li>Header: <code>#include &lt;pthread.h&gt;</code></li>
+        <li><code>pthread_create()</code> — ينشئ Thread جديد</li>
+        <li><code>pthread_join()</code> — ينتظر Thread يخلص</li>
+        <li><code>pthread_exit()</code> — ينهي الـ Thread الحالي</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Concurrency vs Parallelism</div>
+      <div class="compare">
+        <div class="compare-col">
+          <h4>Concurrency (تزامن)</h4>
+          <ul>
+            <li>Multiple threads on Single CPU</li>
+            <li>يبدو إنهم شغّالين مع بعض</li>
+            <li>فعلياً تبادل سريع</li>
+          </ul>
+        </div>
+        <div class="compare-col">
+          <h4>Parallelism (توازي)</h4>
+          <ul>
+            <li>Multiple threads on Multi-core</li>
+            <li>شغّالين فعلاً في نفس الوقت</li>
+            <li>أسرع للمهام الحسابية</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 8: SYNCHRONIZATION ═══════════════ -->
+<div class="section s8" id="s8">
+  <div class="section-header">
+    <div class="section-icon icon4">🔒</div>
+    <div class="section-titles">
+      <h2>التزامن</h2>
+      <span>Process Synchronization</span>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <div class="topic-title">Race Condition — ظروف السباق</div>
+      <div class="def-box">
+        <div class="def-ar">Race Condition = لما أكتر من Process أو Thread بيوصلوا ويعدّلوا Shared Data في نفس الوقت — والنتيجة بتتغير حسب ترتيب التنفيذ!</div>
+        <div class="def-en">Multiple threads access and manipulate shared data concurrently, and the final result depends on the order of execution — non-deterministic!</div>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Critical Section — القسم الحرج</div>
+      <div class="def-box">
+        <div class="def-ar">Critical Section = جزء من الكود اللي بيوصل لـ Shared Data — محتاجين نزامنه عشان متحصلش مشاكل</div>
+      </div>
+      <p><span class="hl">هيكل البرنامج:</span></p>
+      <div class="code-block">entry section
+  // Critical Section
+exit section
+  // remainder section</div>
+      <p><span class="hl2">3 Requirements للحل:</span></p>
+      <ol>
+        <li><span class="hl">Mutual Exclusion</span> — Process واحدة بس في Critical Section في نفس الوقت</li>
+        <li><span class="hl2">Progress</span> — لو مفيش process في Critical Section → تقدر process تدخل</li>
+        <li><span class="hl3">Bounded Waiting</span> — في حد لعدد المرات إن process تانية تدخل قبل طلبك</li>
+      </ol>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Mutex Locks</div>
+      <div class="def-box">
+        <div class="def-ar">أبسط أداة للـ Synchronization — has a boolean variable (available)</div>
+      </div>
+      <ul>
+        <li><code>acquire(lock)</code> — اطلب الـ lock</li>
+        <li><code>release(lock)</code> — حرر الـ lock</li>
+        <li>⚠️ <span class="hl4">Busy Waiting</span> = Spinlock — يضيّع CPU Cycles</li>
+        <li>✅ مناسب لـ Short Critical Sections في Multi-Processor</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Semaphores</div>
+      <div class="def-box">
+        <div class="def-ar">Semaphore = Integer variable — أقوى من Mutex</div>
+      </div>
+      <div class="two-col">
+        <div class="algo">
+          <div class="algo-name">Binary Semaphore (0 or 1)</div>
+          <p>زي Mutex — Mutual Exclusion للـ Critical Section</p>
+        </div>
+        <div class="algo">
+          <div class="algo-name">Counting Semaphore</div>
+          <p>Integer — للتحكم في عدد الـ instances المتاحة</p>
+        </div>
+      </div>
+      <p style="margin-top:10px"><span class="hl">wait(S):</span> S = S - 1, إذا S &lt; 0 → block | <span class="hl2">signal(S):</span> S = S + 1, إذا S ≤ 0 → wake one</p>
+      <p style="margin-top:6px"><span class="hl4">Busy Waiting Problem</span> → الحل: Blocking Semaphores — sleep() + wakeup() بدل الـ spinning</p>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Atomicity — لماذا مهمة؟</div>
+      <p>wait() و signal() يجب أن يكونا Atomic Operations — لو ماكانوش atomic → ممكن Race Condition تحصل في نفس آلية الـ Synchronization!</p>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>System Type</th><th>Method</th></tr>
+          <tr><td>Single Processor</td><td>Disable interrupts during wait/signal</td></tr>
+          <tr><td>Multicore</td><td>Hardware support (atomic instructions)</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 9: DEADLOCK ═══════════════ -->
+<div class="section s9" id="s9">
+  <div class="section-header">
+    <div class="section-icon icon4">🔐</div>
+    <div class="section-titles">
+      <h2>الجمود</h2>
+      <span>Deadlock</span>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <div class="topic-title">تعريف <span class="en">Definition</span></div>
+      <div class="def-box">
+        <div class="def-ar">Deadlock = مجموعة من العمليات كلها تنتظر حدث ممكن يحصل بس من Process تانية في نفس المجموعة — دايرة لا نهاية لها!</div>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">4 شروط Deadlock — كلهم لازم يتحققوا مع بعض</div>
+      <ol>
+        <li><span class="hl">Mutual Exclusion</span> — موردة واحدة ممسكها process واحدة بس</li>
+        <li><span class="hl2">Hold and Wait</span> — Process ماسكة موارد وفي نفس الوقت بتنتظر موارد تانية</li>
+        <li><span class="hl3">No Preemption</span> — المورد مش ممكن يتاخد قسراً — لازم تحرره هي</li>
+        <li><span class="hl4">Circular Wait</span> — دايرة من العمليات كل واحدة تنتظر موارد الي قبلها</li>
+      </ol>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">3 استراتيجيات للتعامل مع Deadlock</div>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Strategy</th><th>الأسلوب</th><th>Knowledge Needed</th><th>Implementation</th></tr>
+          <tr><td style="color:#4ade80">Prevention</td><td>منع أحد الشروط الأربعة</td><td>None</td><td>Low</td></tr>
+          <tr><td style="color:#f5c842">Avoidance</td><td>تجنب الـ Unsafe State ديناميكياً</td><td>Max demand</td><td>Higher</td></tr>
+          <tr><td style="color:#f87171">Detection+Recovery</td><td>اسمح بالـ Deadlock ثم اكشفه</td><td>-</td><td>-</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Banker's Algorithm — خوارزمية المصرفي (Avoidance)</div>
+      <div class="def-box">
+        <div class="def-ar">الفكرة: الـ OS زي مدير بنك — عنده موارد محدودة (مثل قروض). قبل ما يعطي موارد لـ Process، يتحقق إن النظام هيفضل في Safe State</div>
+        <div class="def-en">OS = bank manager. Before granting resources, check if the system will remain in a safe state.</div>
+      </div>
+      <p><span class="hl">Safe State</span> = يوجد Sequence تنفيذ يقدر فيها كل process تخلص من غير Deadlock</p>
+      <p><span class="hl4">Unsafe State</span> → ممكن يحصل Deadlock</p>
+      <p style="margin-top:8px"><span class="hl2">Data Structures:</span></p>
+      <ul>
+        <li>Available — موارد متاحة من كل نوع</li>
+        <li>Max[i][j] — أقصى طلب لـ process i من resource j</li>
+        <li>Allocation[i][j] — ما هو محجوز حالياً</li>
+        <li>Need[i][j] = Max[i][j] - Allocation[i][j]</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Deadlock Prevention — بكسر أحد الشروط</div>
+      <ul>
+        <li><span class="hl">كسر Mutual Exclusion</span> — صعب للموارد اللي طبيعتها mutual exclusive</li>
+        <li><span class="hl2">كسر Hold & Wait</span> — Process تطلب كل مواردها قبل ما تبدأ</li>
+        <li><span class="hl3">كسر No Preemption</span> — إذا Process محتاجة مورد مش متاح → حرر كل ما عندها</li>
+        <li><span class="hl4">كسر Circular Wait</span> — رتّب الموارد وطلبها دايماً بترتيب تصاعدي</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 10: MEMORY MANAGEMENT ═══════════════ -->
+<div class="section s10" id="s10">
+  <div class="section-header">
+    <div class="section-icon icon5">🧠</div>
+    <div class="section-titles">
+      <h2>إدارة الذاكرة</h2>
+      <span>Memory Management</span>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <div class="topic" style="border-right-color:var(--green)">
+      <div class="topic-title">لماذا إدارة الذاكرة؟</div>
+      <ul>
+        <li>تعدد العمليات — Multiple processes must coexist in limited RAM</li>
+        <li>التعزل بين العمليات — Isolation between processes</li>
+        <li>الاستخدام الفعال — Efficient use of memory</li>
+      </ul>
+    </div>
+
+    <div class="topic" style="border-right-color:var(--green)">
+      <div class="topic-title">Address Binding — ربط العنوان</div>
+      <div class="def-box">
+        <div class="def-ar">Address Binding = عملية تحويل العناوين المنطقية إلى عناوين فيزيائية</div>
+        <div class="def-en">Process of mapping logical (virtual) address to physical address.</div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Time</th><th>When Binding Happens</th><th>Flexibility</th></tr>
+          <tr><td>Compile Time</td><td>عند كتابة الكود — Absolute Address</td><td>Very Low</td></tr>
+          <tr><td>Load Time</td><td>عند تحميل البرنامج — Relocatable</td><td>Low</td></tr>
+          <tr><td>Execution Time</td><td>أثناء التنفيذ — More Flexible</td><td>High</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" style="border-right-color:var(--green)">
+      <div class="topic-title">Logical vs Physical Address</div>
+      <div class="compare">
+        <div class="compare-col">
+          <h4>Logical Address</h4>
+          <ul>
+            <li>مجموعة كل العناوين المنطقية = Logical Address Space</li>
+            <li>Process تشوف بس العناوين دي</li>
+            <li>الـ MMU بيترجمها</li>
+          </ul>
+        </div>
+        <div class="compare-col">
+          <h4>Physical Address</h4>
+          <ul>
+            <li>العنوان الحقيقي في RAM</li>
+            <li>الـ Hardware يشتغل معاه</li>
+            <li>MMU = يترجم Logical → Physical</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 11: PAGING ═══════════════ -->
+<div class="section s1" id="s11">
+  <div class="section-header">
+    <div class="section-icon icon1">📄</div>
+    <div class="section-titles">
+      <h2>الترقيم والذاكرة الوهمية</h2>
+      <span>Paging & Virtual Memory</span>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <div class="topic">
+      <div class="topic-title">Paging — الترقيم</div>
+      <div class="def-box">
+        <div class="def-ar">Paging = تقسيم الذاكرة إلى قطع صغيرة ثابتة الحجم — يحل مشكلة External Fragmentation</div>
+        <div class="def-en">Break physical memory into fixed-size blocks (Frames) and logical memory into same-size blocks (Pages).</div>
+      </div>
+      <ul>
+        <li><span class="hl">Page</span> = قطعة من الذاكرة المنطقية</li>
+        <li><span class="hl2">Frame</span> = قطعة من الذاكرة الفيزيائية (نفس الحجم)</li>
+        <li><span class="hl3">Page Table</span> = Data Structure تعمل Mapping Pages → Frames</li>
+        <li>✅ لا يوجد External Fragmentation | ❌ ممكن Internal Fragmentation</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Page Table Structure — هيكل الـ Page Table</div>
+      <p>كل entry في الـ Page Table فيها:</p>
+      <ul>
+        <li><span class="hl">Frame Number</span> — العنوان الفيزيائي الفعلي</li>
+        <li><span class="hl2">Valid bit</span> — هل الصفحة في الذاكرة؟</li>
+        <li><span class="hl3">Dirty bit</span> — هل اتعدلت؟</li>
+        <li><span class="hl4">Reference bit</span> — هل اتوصلها مؤخراً؟</li>
+        <li><span class="hlg">Protection bit</span> — Read/Write/Execute permissions</li>
+      </ul>
+      <p style="margin-top:10px"><span class="hl2">Address Translation:</span></p>
+      <p>Physical = (Frame × Page Size) + Offset</p>
+      <p>مثال: Page size=4, Page Table=[2,5,1,3] → Logical=14,2 → Frame=Page[2]=1 → Physical=(1×4)+2=6</p>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">TLB — Translation Lookaside Buffer</div>
+      <div class="def-box">
+        <div class="def-ar">TLB = Cache صغير سريع لأحدث عمليات الـ Page Translation — يحل مشكلة بطء الوصول للذاكرة</div>
+      </div>
+      <ol>
+        <li>Access Page Table في memory → بطيء</li>
+        <li>الحل: PTBR (Page Table Base Register) + TLB</li>
+        <li>PTBR → يشاور على الـ Page Table الحالية</li>
+        <li>TLB → Cache سريع للـ recent translations</li>
+      </ol>
+      <p><span class="hl4">TLB Miss</span> → Page Table في الذاكرة | <span class="hlg">TLB Hit</span> → سريع جداً</p>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Hierarchical Page Tables</div>
+      <div class="def-box">
+        <div class="def-ar">المشكلة: 32-bit address → 4MB لكل Page Table لكل Process! الحل: Page Table متعددة المستويات</div>
+      </div>
+      <ul>
+        <li>Outer Page Table → Inner Page Tables → Frames</li>
+        <li>بتخزّن بس الـ inner tables اللي مستخدمة</li>
+        <li>2-level: 32-bit addr → 10 bits outer + 10 bits inner + 12 bits offset</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">Demand Paging — الذاكرة الوهمية</div>
+      <div class="def-box">
+        <div class="def-ar">الفكرة: حمّل الصفحات بس لما تتطلب — زي ما بتقرأ كتاب، ماتحتاجش تحفظ الكتاب كله، بس الصفحة اللي بتقراها</div>
+      </div>
+      <ul>
+        <li>في البداية كل الـ references → عناوين منطقية فقط</li>
+        <li>لو الصفحة مش في memory → <span class="hl4">Page Fault</span></li>
+        <li>الـ OS يحمل الصفحة من الديسك → يكمل</li>
+      </ul>
+      <p><span class="hl">خطوات Page Fault:</span></p>
+      <ol>
+        <li>الـ OS يتحقق — Reference صح ولا لأ؟</li>
+        <li>لو صح → يبحث عن Free Frame في memory</li>
+        <li>يحمل الصفحة المطلوبة من الديسك إلى الـ Frame</li>
+        <li>يحدّث الـ Page Table</li>
+        <li>يرجع للبرنامج</li>
+      </ol>
+    </div>
+
+    <div class="topic">
+      <div class="topic-title">خوارزميات Page Replacement</div>
+
+      <div class="algo">
+        <div class="algo-name">① FIFO — First In First Out</div>
+        <ul>
+          <li>استبدل الصفحة الأقدم في الذاكرة</li>
+          <li>✅ سهل التطبيق | ❌ Belady's Anomaly: أكتر frames → أكتر page faults!</li>
+        </ul>
+      </div>
+
+      <div class="algo">
+        <div class="algo-name">② OPT — Optimal Page Replacement</div>
+        <ul>
+          <li>استبدل الصفحة اللي مش هتتطلب لأطول وقت في المستقبل</li>
+          <li>✅ أقل page faults ممكن | ❌ مستحيل تطبيقه عملياً (المستقبل مجهول)</li>
+          <li>يُستخدم كـ Theoretical Benchmark فقط</li>
+        </ul>
+      </div>
+
+      <div class="algo">
+        <div class="algo-name">③ LRU — Least Recently Used</div>
+        <ul>
+          <li>استبدل الصفحة اللي ماتوصلهاش من أطول وقت</li>
+          <li>✅ Approximation جيد لـ OPT | ❌ Expensive to implement</li>
+          <li>Modern OS: بستخدم Fast Approximation</li>
+        </ul>
+      </div>
+
+      <div class="algo">
+        <div class="algo-name">④ Clock Algorithm (Second Chance)</div>
+        <ul>
+          <li>تخيّل دايرة من الصفحات في الذاكرة</li>
+          <li>عقرب الساعة بيشير على الـ Candidate التالي</li>
+          <li>لو Reference bit = 0 → استبدله | لو = 1 → اعطه فرصة تانية (صفّر الـ bit)</li>
+          <li>الصفحات اللي بتتوصلها كتير → بتحافظ على Reference bit=1</li>
+        </ul>
+      </div>
+
+      <div class="tbl-wrap" style="margin-top:14px">
+        <table>
+          <tr><th>Algorithm</th><th>Age of Page</th><th>Past Usage</th><th>Future Usage</th><th>Implementable</th></tr>
+          <tr><td>FIFO</td><td>Yes</td><td>No</td><td>No</td><td>Yes</td></tr>
+          <tr><td>LRU</td><td>No</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+          <tr><td>OPT</td><td>No</td><td>No</td><td>Yes</td><td>No</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 12: FILE SYSTEM ═══════════════ -->
+<div class="section s2" id="s12">
+  <div class="section-header">
+    <div class="section-icon icon2">📁</div>
+    <div class="section-titles">
+      <h2>نظام الملفات</h2>
+      <span>File System</span>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <div class="topic" style="border-right-color:var(--accent2)">
+      <div class="topic-title">File Attributes — صفات الملف</div>
+      <ul>
+        <li><span class="hl">Name</span> — اسم قابل للقراءة البشرية</li>
+        <li><span class="hl2">Identifier</span> — رقم فريد لتعريف الملف داخل النظام</li>
+        <li><span class="hl3">Location</span> — مكانه على الديسك</li>
+        <li><span class="hlg">Size</span> — الحجم الحالي بالبايت</li>
+        <li>Protection — صلاحيات الوصول</li>
+        <li>Timestamps — Creation, Last access, Last modified</li>
+      </ul>
+    </div>
+
+    <div class="topic" style="border-right-color:var(--accent2)">
+      <div class="topic-title">Basic File Operations — العمليات الأساسية</div>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Operation</th><th>Function</th></tr>
+          <tr><td>Create</td><td>Find space on disk and add entry to directory</td></tr>
+          <tr><td>Open</td><td>Bring file attributes into memory</td></tr>
+          <tr><td>Read</td><td>Read file data, advance read pointer</td></tr>
+          <tr><td>Write</td><td>Write data to file, advance write pointer</td></tr>
+          <tr><td>Seek</td><td>Reposition the current file pointer</td></tr>
+          <tr><td>Close</td><td>Remove the entry from open-file table</td></tr>
+          <tr><td>Delete</td><td>Release disk space and remove directory entry</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" style="border-right-color:var(--accent2)">
+      <div class="topic-title">File Allocation Methods — طرق تخصيص المساحة</div>
+
+      <div class="algo" style="border-color:rgba(79,195,247,0.3)">
+        <div class="algo-name" style="color:var(--accent2)">① Contiguous Allocation — التخصيص المتجاور</div>
+        <ul>
+          <li>كل ملف يحجز مجموعة Blocks متجاورة على الديسك</li>
+          <li>Directory Entry: Start block address + Length</li>
+          <li>✅ سهل التطبيق | ✅ أداء Sequential وDirect ممتاز</li>
+          <li>❌ External Fragmentation | ❌ صعب تنمية الملف</li>
+        </ul>
+      </div>
+
+      <div class="algo" style="border-color:rgba(245,200,66,0.3)">
+        <div class="algo-name">② Linked Allocation — التخصيص المتسلسل</div>
+        <ul>
+          <li>كل ملف = Linked List من الـ Disk Blocks</li>
+          <li>Directory Entry: Pointer للـ First وLast Block</li>
+          <li>كل Block فيه Pointer للـ Block التالي</li>
+          <li>✅ No External Fragmentation | ✅ Files can grow easily</li>
+          <li>❌ Direct Access بطيء | ❌ Extra space for pointers | ❌ Less reliability</li>
+        </ul>
+      </div>
+
+      <div class="algo" style="border-color:rgba(167,139,250,0.3)">
+        <div class="algo-name" style="color:var(--accent3)">③ Indexed Allocation — التخصيص بالفهرسة</div>
+        <ul>
+          <li>كل الـ Pointers مجموعة في Index Block واحد</li>
+          <li>Directory Entry: Pointer لـ Index Block</li>
+          <li>Index Block = Array من Pointers لـ Data Blocks</li>
+          <li>✅ Direct Access بكفاءة | ✅ No External Fragmentation</li>
+          <li>❌ Overhead من الـ Index Block</li>
+        </ul>
+      </div>
+
+      <div class="tbl-wrap" style="margin-top:16px">
+        <table>
+          <tr><th>Feature</th><th>Contiguous</th><th>Linked</th><th>Indexed</th></tr>
+          <tr><td>External Fragmentation</td><td style="color:#f87171">Yes</td><td style="color:#4ade80">No</td><td style="color:#4ade80">No</td></tr>
+          <tr><td>Internal Fragmentation</td><td style="color:#f87171">Yes</td><td style="color:#4ade80">No</td><td style="color:#4ade80">Good</td></tr>
+          <tr><td>Sequential Access</td><td style="color:#4ade80">Excellent</td><td style="color:#f87171">Poor</td><td style="color:#4ade80">Excellent</td></tr>
+          <tr><td>Direct Access</td><td style="color:#4ade80">Excellent</td><td style="color:#f87171">Poor</td><td style="color:#4ade80">Easy</td></tr>
+          <tr><td>File Growth</td><td style="color:#f87171">Difficult</td><td style="color:#4ade80">Easy</td><td>Pointer per block</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" style="border-right-color:var(--accent2)">
+      <div class="topic-title">متى تستخدم كل طريقة؟</div>
+      <div class="tbl-wrap">
+        <table>
+          <tr><th>Situation</th><th>Best Method</th><th>Why?</th></tr>
+          <tr><td>DVD/Blu-ray movie</td><td style="color:#4ade80">Contiguous</td><td>Large, never changes</td></tr>
+          <tr><td>System log file</td><td style="color:#f5c842">Linked</td><td>Grows constantly, append only</td></tr>
+          <tr><td>Database</td><td style="color:#a78bfa">Indexed</td><td>Needs random access to any record</td></tr>
+          <tr><td>OS file</td><td style="color:#a78bfa">Indexed</td><td>Loaded randomly during execution</td></tr>
+          <tr><td>Small config file</td><td>Contiguous or Linked</td><td>Too small for index overhead</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- .container -->
+
+<footer>
+  <p>📚 مذكرة نظم التشغيل — منظمة من ملاحظاتك الأصلية &nbsp;|&nbsp; Operating Systems Complete Notes</p>
+  <p style="margin-top:6px; font-size:12px">يشمل: OS Intro • Computer Organization • Interrupts • Booting • Processes • CPU Scheduling • Threads • Synchronization • Deadlock • Memory Management • Paging • File Systems</p>
+</footer>
+
+<script>
+  // Smooth scroll for TOC links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+
+  // Fade-in sections on scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, {threshold: 0.05});
+
+  document.querySelectorAll('.section').forEach(s => {
+    s.style.opacity = '0';
+    s.style.transform = 'translateY(20px)';
+    s.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(s);
+  });
+</script>
+</body>
+</html>
